@@ -68,6 +68,112 @@ body {
     color: #B7B7CE;
 }
 
+
+/* =========================
+   INFORMATIONS DU JEU
+========================= */
+
+.game-info {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.moves-container,
+.score-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    padding: 12px 20px;
+
+    background-color: var(--surface);
+    color: var(--white);
+
+    border-radius: 10px;
+    font-size: 16px;
+}
+
+#moves,
+#score {
+    font-weight: bold;
+    color: var(--primary-light);
+}
+
+
+/* =========================
+   CARTE DE PERFORMANCE
+========================= */
+
+.performance-card {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+
+    width: 100%;
+    padding: 18px 20px;
+
+    margin: 15px 0 20px;
+
+    background-color: var(--surface);
+    border: 1px solid rgba(169, 156, 251, 0.2);
+
+    border-radius: 14px;
+
+    transition: all 0.3s ease;
+}
+
+/* Icône */
+
+.performance-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+
+    background-color: rgba(119, 101, 232, 0.15);
+
+    border-radius: 12px;
+
+    font-size: 23px;
+}
+
+/* Contenu */
+
+.performance-content h3 {
+    color: var(--white);
+    font-size: 15px;
+    margin-bottom: 5px;
+}
+
+.performance-content p {
+    color: #A5A5BD;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* Variantes de performance */
+
+.performance-card.is-start {
+    border-color: rgba(169, 156, 251, 0.2);
+}
+
+.performance-card.is-good {
+    border-color: rgba(59, 190, 135, 0.35);
+}
+
+.performance-card.is-great {
+    border-color: rgba(59, 190, 135, 0.65);
+}
+
+.performance-card.is-excellent {
+    border-color: rgba(255, 190, 70, 0.6);
+}
 /* =========================
    6. PLATEAU
 ========================= */

@@ -5,6 +5,13 @@ const symbols = [
 ];
 
 
+// Récupérer l'élément qui affiche le nombre de coups
+const movesDisplay = document.getElementById("moves");
+
+// Récupérer l'élément qui affiche le score
+const scoreDisplay = document.getElementById("score");
+
+
 // Récupérer toutes les cartes
 const cards = document.querySelectorAll(".card");
 
@@ -24,6 +31,30 @@ let secondCard = null;
 
 // Empêcher les clics pendant la vérification
 let lockBoard = false;
+
+// Nombre de coups effectués par le joueur
+let moves = 0;
+
+
+// Score initial du joueur
+let score = 0;
+
+// Pénalité appliquée à chaque coup
+const movePenalty = 10;
+
+// Récompense pour chaque paire trouvée
+const matchBonus = 100;
+
+// Récupérer les éléments du retour de performance
+const performanceDisplay = document.getElementById("performance");
+
+const performanceIcon = document.getElementById("performance-icon");
+
+const performanceTitle = document.getElementById("performance-title");
+
+const performanceDescription = document.getElementById("performance-description");
+
+
 
 
 
@@ -72,7 +103,7 @@ function flipCard(card) {
 function checkForMatch() {
 
     if (!firstCard || !secondCard) return;
-    
+
     // Récupérer les symboles des deux cartes
     const firstSymbol = firstCard.querySelector(".card-back").textContent;
     const secondSymbol = secondCard.querySelector(".card-back").textContent;
@@ -103,6 +134,10 @@ function disableMatchedCards() {
     firstCard.classList.add("is-matched");
     secondCard.classList.add("is-matched");
 
+    // Récompenser le joueur pour la paire trouvée
+    updateScore(matchBonus);
+
+
     // Réinitialiser la sélection
     resetBoard();
 
@@ -115,6 +150,9 @@ function disableMatchedCards() {
 ========================= */
 
 function unflipCards() {
+
+    // Retirer 10 points pour une paire incorrecte
+    updateScore(-movePenalty);
 
     // Attendre avant de retourner les cartes
     setTimeout(() => {
@@ -144,6 +182,118 @@ function resetBoard() {
     lockBoard = false;
 
 }
+
+
+/* =========================
+   MISE A JOUR DU SCORE
+========================= */
+
+function updateScore(points) {
+
+    score += points;
+
+    // Empêcher le score de devenir négatif
+    if (score < 0) {
+        score = 0;
+    }
+
+    // Mettre à jour l'affichage du score
+    scoreDisplay.textContent = score;
+
+    // Mettre à jour le retour de performance
+    updatePerformance();
+
+}
+
+
+/* =========================
+   RETOUR DE PERFORMANCE
+========================= */
+
+function updatePerformance() {
+
+    // Situation initiale
+    if (moves === 0) {
+
+        performanceIcon.textContent = "🎮";
+
+        performanceTitle.textContent =
+            "Prêt à relever le défi ?";
+
+        performanceDescription.textContent =
+            "Trouve les 8 paires et essaie d'obtenir le meilleur score.";
+
+        performanceDisplay.className =
+            "performance-card is-start";
+
+    }
+
+    // Score inférieur à 100
+    else if (score < 100) {
+
+        performanceIcon.textContent = "🔎";
+
+        performanceTitle.textContent =
+            "Continue tes recherches !";
+
+        performanceDescription.textContent =
+            "Observe bien les cartes et mémorise les symboles.";
+
+        performanceDisplay.className =
+            "performance-card is-start";
+
+    }
+
+    // Score entre 100 et 299
+    else if (score < 300) {
+
+        performanceIcon.textContent = "👍";
+
+        performanceTitle.textContent =
+            "Bon début !";
+
+        performanceDescription.textContent =
+            "Tu commences à trouver tes repères. Continue ainsi !";
+
+        performanceDisplay.className =
+            "performance-card is-good";
+
+    }
+
+    // Score entre 300 et 499
+    else if (score < 500) {
+
+        performanceIcon.textContent = "🔥";
+
+        performanceTitle.textContent =
+            "Très belle progression !";
+
+        performanceDescription.textContent =
+            "Tu fais de bonnes associations. Garde ta concentration !";
+
+        performanceDisplay.className =
+            "performance-card is-great";
+
+    }
+
+    // Score supérieur ou égal à 500
+    else {
+
+        performanceIcon.textContent = "🏆";
+
+        performanceTitle.textContent =
+            "Excellent ! Tu maîtrises le jeu !";
+
+        performanceDescription.textContent =
+            "Belle performance ! Continue pour atteindre le score maximal.";
+
+        performanceDisplay.className =
+            "performance-card is-excellent";
+
+    }
+
+}
+
 
 
 
@@ -183,6 +333,13 @@ cards.forEach((card) => {
         // Enregistrer la deuxième carte
         secondCard = card;
 
+        // Ajouter un coup au compteur
+        moves++;
+
+        // Mettre à jour l'affichage du compteur
+        movesDisplay.textContent = moves;
+
+
         // Bloquer temporairement les interactions
         lockBoard = true;
 
@@ -193,3 +350,9 @@ cards.forEach((card) => {
 
 });
 
+
+/* =========================
+   INITIALISATION
+========================= */
+
+updatePerformance();
