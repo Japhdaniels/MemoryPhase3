@@ -18,6 +18,12 @@ const cards = document.querySelectorAll(".card");
 // Créer les paires de symboles
 let cardSymbols = [...symbols, ...symbols];
 
+// Nombre de paires trouvées
+let matchedPairs = 0;
+
+// Vérifier si la partie est terminée
+let gameFinished = false;
+
 
 /* =========================
    GESTION DES PAIRES
@@ -34,6 +40,8 @@ let lockBoard = false;
 
 // Nombre de coups effectués par le joueur
 let moves = 0;
+
+let mismatchTimeout = null;
 
 
 // Score initial du joueur
@@ -55,6 +63,14 @@ const performanceTitle = document.getElementById("performance-title");
 const performanceDescription = document.getElementById("performance-description");
 
 
+// Éléments de l'écran de fin
+const gameOverDisplay = document.getElementById("game-over");
+
+const finalScoreDisplay = document.getElementById("final-score");
+
+const finalMovesDisplay = document.getElementById("final-moves");
+
+const restartButton = document.getElementById("restart-button");
 
 
 
@@ -134,6 +150,9 @@ function disableMatchedCards() {
     firstCard.classList.add("is-matched");
     secondCard.classList.add("is-matched");
 
+    // Ajouter une paire trouvée
+    matchedPairs++;
+
     // Récompenser le joueur pour la paire trouvée
     updateScore(matchBonus);
 
@@ -141,6 +160,12 @@ function disableMatchedCards() {
     // Réinitialiser la sélection
     resetBoard();
 
+    // Vérifier si toutes les paires sont trouvées
+    if (matchedPairs === symbols.length) {
+
+        endGame();
+
+    }
 }
 
 
@@ -155,14 +180,14 @@ function unflipCards() {
     updateScore(-movePenalty);
 
     // Attendre avant de retourner les cartes
-    setTimeout(() => {
+    mismatchTimeout = setTimeout(() => {
 
-        // Retourner les deux cartes
         firstCard.classList.remove("is-flipped");
         secondCard.classList.remove("is-flipped");
 
-        // Réinitialiser la sélection
         resetBoard();
+
+        mismatchTimeout = null;
 
     }, 900);
 
@@ -295,6 +320,25 @@ function updatePerformance() {
 }
 
 
+/* =========================
+   FIN DE PARTIE
+========================= */
+
+function endGame() {
+
+    // Indiquer que la partie est terminée
+    gameFinished = true;
+
+    // Afficher les statistiques finales
+    finalScoreDisplay.textContent = score;
+    finalMovesDisplay.textContent = moves;
+
+    // Afficher l'écran de fin
+    gameOverDisplay.classList.add("is-visible");
+
+}
+
+
 
 
 
@@ -309,6 +353,9 @@ function updatePerformance() {
 cards.forEach((card) => {
 
     card.addEventListener("click", () => {
+
+        // Empêcher de jouer après la fin de la partie
+        if (gameFinished) return;
 
         // Empêcher les clics pendant la vérification
         if (lockBoard) return;
@@ -356,3 +403,59 @@ cards.forEach((card) => {
 ========================= */
 
 updatePerformance();
+
+
+/* =========================
+   RECOMMENCER LA PARTIE
+========================= */
+
+function restartGame() {
+
+    // Annuler un éventuel retournement en attente
+    clearTimeout(mismatchTimeout);
+    mismatchTimeout = null;
+
+    // Réinitialiser les variables
+    moves = 0;
+    score = 0;
+    matchedPairs = 0;
+
+    firstCard = null;
+    secondCard = null;
+
+    lockBoard = false;
+    gameFinished = false;
+
+    // Réinitialiser les affichages
+    movesDisplay.textContent = moves;
+    scoreDisplay.textContent = score;
+
+    // Réinitialiser toutes les cartes
+    cards.forEach((card) => {
+
+        card.classList.remove("is-flipped");
+        card.classList.remove("is-matched");
+
+    });
+
+    // Créer un nouveau mélange de symboles
+    cardSymbols = shuffle([...symbols, ...symbols]);
+
+    // Attribuer les nouveaux symboles
+    cards.forEach((card, index) => {
+
+        const back = card.querySelector(".card-back");
+
+        back.textContent = cardSymbols[index];
+
+    });
+
+    // Masquer l'écran de fin
+    gameOverDisplay.classList.remove("is-visible");
+
+    // Actualiser le message de performance
+    updatePerformance();
+
+}
+
+restartButton.addEventListener("click", restartGame);
